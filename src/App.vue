@@ -1,122 +1,96 @@
+<!-- src/App.vue -->
 <template>
-  <div class="wrapper">
-    <h2>🎮 kidtour 插件模板</h2>
-    <p class="desc">这里是游戏区域，开发者在此实现自己的互动逻辑</p>
+  <div
+    class="relative w-full min-h-screen bg-[#FAF8F4] overflow-hidden font-sans text-[#323232] select-none flex flex-col"
+  >
+    <!-- 纯 CSS 背景装饰：梦幻水墨/光晕氛围，全局生效 -->
+    <div
+      class="absolute top-[-15%] left-[-10%] w-[30rem] h-[30rem] bg-[#FFC03A]/10 rounded-full blur-[80px] pointer-events-none"
+    ></div>
+    <div
+      class="absolute bottom-[-15%] right-[-10%] w-[40rem] h-[40rem] bg-teal-400/5 rounded-full blur-[100px] pointer-events-none"
+    ></div>
 
-    <div class="divider" />
+    <div class="w-full h-full relative z-10 flex flex-col">
+      <transition name="mode-switch" mode="out-in">
+        <!-- 模式选择 -->
+        <ModeSelector
+          v-if="currentMode === 'select'"
+          key="select"
+          @select="switchMode"
+        />
 
-    <!-- 训练型上报 -->
-    <div class="section">
-      <h3>训练型上报</h3>
-      <p>passed + score，适合答题/计分类游戏</p>
-      <button @click="onGameFinish(true, 90)">
-        ✅ 完成并上报（通关，90分）
-      </button>
-      <button @click="onGameFinish(false, 30)" class="btn-fail">
-        ❌ 完成并上报（未通关，30分）</button
-      >6
-    </div>
+        <!-- 练习模式 -->
+        <PracticeMode
+          v-else-if="currentMode === 'practice'"
+          key="practice"
+          @back="currentMode = 'select'"
+        />
 
-    <div class="divider" />
+        <!-- 挑战模式 -->
+        <ChallengeMode
+          v-else-if="currentMode === 'challenge'"
+          key="challenge"
+          @back="currentMode = 'select'"
+          @complete="handleComplete"
+        />
 
-    <!-- 创作型上报 -->
-    <div class="section">
-      <h3>创作型上报</h3>
-      <p>workUrl，适合绘画/涂色/音频类游戏</p>
-      <button @click="onWorkExport('https://picsum.photos/400/300')">
-        🎨 完成并上报（带作品URL）
-      </button>
-    </div>
-
-    <!-- 上报状态提示 -->
-    <div v-if="sentPayload" class="result">
-      <strong>已发送 postMessage ↑</strong>
-      <pre>{{ JSON.stringify(sentPayload, null, 2) }}</pre>
+        <!-- 创作模式 -->
+        <CreateMode
+          v-else-if="currentMode === 'create'"
+          key="create"
+          @back="currentMode = 'select'"
+          @complete="handleComplete"
+        />
+      </transition>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from "vue";
-import { sendComplete } from "./useKidtourPlugin";
+import ModeSelector from "@/components/ModeSelector.vue";
+import PracticeMode from "@/components/practice/PracticeMode.vue";
+import ChallengeMode from "@/components/challenge/ChallengeMode.vue";
+import CreateMode from "@/components/create/CreateMode.vue";
+import { sendComplete } from "@/useKidtourPlugin.js";
 
-const sentPayload = ref(null);
+const currentMode = ref("select");
 
-// 训练型：游戏结束时调用
-const onGameFinish = (passed, score) => {
-  sendComplete({ passed, score });
+const switchMode = (mode) => {
+  currentMode.value = mode;
 };
 
-// 创作型：作品导出后调用
-const onWorkExport = (imageUrl) => {
-  sendComplete({ passed: true, workUrl: imageUrl });
+// 挑战/创作模式完成时统一处理上报
+const handleComplete = ({ passed, score = null, workUrl = null }) => {
+  sendComplete({ passed, score, workUrl });
 };
 </script>
 
+<style>
+/* 全局样式清理与原生体验增强 */
+body {
+  margin: 0;
+  padding: 0;
+  overscroll-behavior: none; /* 禁止微信/Safari橡皮筋效果 */
+  -webkit-tap-highlight-color: transparent;
+}
+</style>
+
 <style scoped>
-.wrapper {
-  max-width: 480px;
-  margin: 60px auto;
-  padding: 32px;
-  font-family: sans-serif;
-  border: 1px solid #ddd;
-  border-radius: 16px;
+/* 弹软的切换动画 */
+.mode-switch-enter-active,
+.mode-switch-leave-active {
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
-h2 {
-  margin: 0 0 8px;
+.mode-switch-enter-from {
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
 }
-.desc {
-  color: #888;
-  margin: 0 0 24px;
-  font-size: 14px;
-}
-
-.divider {
-  height: 1px;
-  background: #eee;
-  margin: 24px 0;
-}
-
-.section h3 {
-  margin: 0 0 4px;
-  font-size: 15px;
-}
-.section p {
-  color: #888;
-  font-size: 13px;
-  margin: 0 0 12px;
-}
-
-button {
-  display: block;
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 8px;
-  border: none;
-  border-radius: 8px;
-  background: #4caf50;
-  color: white;
-  font-size: 14px;
-  cursor: pointer;
-}
-button:hover {
-  opacity: 0.85;
-}
-.btn-fail {
-  background: #f44336;
-}
-
-.result {
-  margin-top: 24px;
-  background: #f5f5f5;
-  border-radius: 8px;
-  padding: 16px;
-  font-size: 13px;
-}
-.result pre {
-  margin: 8px 0 0;
-  color: #333;
-  white-space: pre-wrap;
+.mode-switch-leave-to {
+  opacity: 0;
+  transform: translateY(-20px) scale(1.02);
 }
 </style>
