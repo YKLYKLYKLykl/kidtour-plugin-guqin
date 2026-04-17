@@ -35,6 +35,14 @@
           @complete="handleComplete"
         />
 
+        <!-- 听音模式  -->
+        <ListenMode
+          v-else-if="currentMode === 'listen'"
+          key="listen"
+          @back="currentMode = 'select'"
+          @complete="handleComplete"
+        />
+
         <!-- 创作模式 -->
         <CreateMode
           v-else-if="currentMode === 'create'"
@@ -52,6 +60,7 @@ import { ref } from "vue";
 import ModeSelector from "@/components/ModeSelector.vue";
 import PracticeMode from "@/components/practice/PracticeMode.vue";
 import ChallengeMode from "@/components/challenge/ChallengeMode.vue";
+import ListenMode from "@/components/listen/ListenMode.vue";
 import CreateMode from "@/components/create/CreateMode.vue";
 import { sendComplete } from "@/useKidtourPlugin.js";
 

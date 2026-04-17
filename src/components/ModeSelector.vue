@@ -1,10 +1,10 @@
 <!-- src/components/ModeSelector.vue -->
 <template>
   <div
-    class="min-h-screen flex flex-col items-center justify-center px-6 relative"
+    class="min-h-screen flex flex-col items-center justify-center px-4 md:px-8 relative py-12 overflow-y-auto"
   >
     <!-- 标题区 -->
-    <div class="text-center mb-12 relative z-10">
+    <div class="text-center mb-10 relative z-10 flex-shrink-0">
       <!-- 极简古琴/音符徽标 -->
       <div
         class="mx-auto w-16 h-16 bg-white rounded-3xl shadow-[0_8px_20px_rgba(200,136,58,0.15)] flex items-center justify-center mb-5 text-[#C8883A] transform rotate-3"
@@ -23,25 +23,29 @@
           />
         </svg>
       </div>
-      <h1 class="text-4xl font-extrabold text-[#4A3B2C] tracking-widest mb-3">
+      <h1
+        class="text-3xl md:text-4xl font-extrabold text-[#4A3B2C] tracking-widest mb-3"
+      >
         古琴雅集
       </h1>
       <p
-        class="text-[#8A7661] text-base font-medium tracking-wide bg-white/60 backdrop-blur-sm inline-block px-5 py-1.5 rounded-full border border-white"
+        class="text-[#8A7661] text-sm md:text-base font-medium tracking-wide bg-white/60 backdrop-blur-sm inline-block px-5 py-1.5 rounded-full border border-white"
       >
         指尖传承，妙趣横生
       </p>
     </div>
 
-    <!-- 模式卡片组 -->
-    <div class="flex flex-col gap-5 w-full max-w-[22rem] z-10">
-      <!-- 1. 练习模式 (青绿色主题) -->
+    <!-- 模式卡片组 (2x2 网格布局) -->
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 w-full max-w-3xl z-10"
+    >
+      <!-- 1. 练习模式 (青绿色) -->
       <button
-        class="group relative w-full bg-white/60 backdrop-blur-xl border-4 border-white/80 rounded-[32px] p-5 flex items-center gap-5 shadow-[0_8px_24px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(16,185,129,0.12)] transition-all duration-300 active:scale-95"
+        class="group relative w-full bg-white/60 backdrop-blur-xl border-4 border-white/80 rounded-[32px] p-5 md:p-6 flex flex-col items-center justify-center text-center shadow-[0_8px_24px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(16,185,129,0.12)] transition-all duration-300 active:scale-95"
         @click="emit('select', 'practice')"
       >
         <div
-          class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-emerald-100 to-teal-100 text-teal-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-sm"
+          class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-emerald-100 to-teal-100 text-teal-600 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300 shadow-sm"
         >
           <svg
             class="w-7 h-7"
@@ -57,44 +61,28 @@
             />
           </svg>
         </div>
-        <div class="text-left flex-1">
-          <div class="text-lg font-bold text-[#323232] mb-0.5">练习模式</div>
-          <div class="text-[13px] text-[#646464] font-medium leading-snug">
-            认识七根弦，自由弹奏
-          </div>
-        </div>
+        <div class="text-lg font-bold text-[#323232] mb-1">启蒙练习</div>
         <div
-          class="text-teal-400 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
+          class="text-xs md:text-[13px] text-[#646464] font-medium leading-snug px-2"
         >
-          <svg
-            class="w-6 h-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="3"
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
+          认识七根弦，自由拨弹听音
         </div>
       </button>
 
-      <!-- 2. 挑战模式 (暖橙色主题) -->
+      <!-- 2. 挑战模式 (暖橙色 - 节奏光圈) -->
       <button
-        class="group relative w-full bg-white/60 backdrop-blur-xl border-4 border-white/80 rounded-[32px] p-5 flex items-center gap-5 shadow-[0_8px_24px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(255,192,58,0.15)] transition-all duration-300 active:scale-95"
+        class="group relative w-full bg-white/60 backdrop-blur-xl border-4 border-white/80 rounded-[32px] p-5 md:p-6 flex flex-col items-center justify-center text-center shadow-[0_8px_24px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(255,192,58,0.15)] transition-all duration-300 active:scale-95"
         @click="emit('select', 'challenge')"
       >
+        <!-- 主打玩法角标 -->
         <div
           class="absolute -top-3 -right-2 bg-gradient-to-r from-[#FF9A9E] to-[#FECFEF] text-[#B92B27] text-[11px] font-extrabold px-3 py-1 rounded-full shadow-md transform rotate-6 border-2 border-white"
         >
-          闯关推荐
+          热门节奏
         </div>
 
         <div
-          class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-[#FFF3D0] to-[#FFD98A] text-[#C8883A] flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300 shadow-sm"
+          class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-[#FFF3D0] to-[#FFD98A] text-[#C8883A] flex items-center justify-center mb-4 group-hover:scale-110 group-hover:-rotate-6 transition-all duration-300 shadow-sm"
         >
           <svg
             class="w-7 h-7"
@@ -110,17 +98,24 @@
             />
           </svg>
         </div>
-        <div class="text-left flex-1">
-          <div class="text-lg font-bold text-[#323232] mb-0.5">挑战模式</div>
-          <div class="text-[13px] text-[#646464] font-medium leading-snug">
-            听音辨弦，考验你的耳朵
-          </div>
-        </div>
+        <div class="text-lg font-bold text-[#323232] mb-1">节奏挑战</div>
         <div
-          class="text-[#FFC03A] opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
+          class="text-xs md:text-[13px] text-[#646464] font-medium leading-snug px-2"
+        >
+          踩准光圈节奏，演奏名曲片段
+        </div>
+      </button>
+
+      <!-- 3. 听音模式 (樱花粉 - 原记忆模式) -->
+      <button
+        class="group relative w-full bg-white/60 backdrop-blur-xl border-4 border-white/80 rounded-[32px] p-5 md:p-6 flex flex-col items-center justify-center text-center shadow-[0_8px_24px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(236,72,153,0.12)] transition-all duration-300 active:scale-95"
+        @click="emit('select', 'listen')"
+      >
+        <div
+          class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-pink-100 to-rose-100 text-rose-500 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-sm"
         >
           <svg
-            class="w-6 h-6"
+            class="w-7 h-7"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -128,20 +123,26 @@
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              stroke-width="3"
-              d="M9 5l7 7-7 7"
+              stroke-width="2.5"
+              d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"
             />
           </svg>
         </div>
+        <div class="text-lg font-bold text-[#323232] mb-1">听音寻弦</div>
+        <div
+          class="text-xs md:text-[13px] text-[#646464] font-medium leading-snug px-2"
+        >
+          听音符记顺序，考验记忆力
+        </div>
       </button>
 
-      <!-- 3. 创作模式 (蓝紫色主题) -->
+      <!-- 4. 创作模式 (蓝紫色) -->
       <button
-        class="group relative w-full bg-white/60 backdrop-blur-xl border-4 border-white/80 rounded-[32px] p-5 flex items-center gap-5 shadow-[0_8px_24px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(99,102,241,0.12)] transition-all duration-300 active:scale-95"
+        class="group relative w-full bg-white/60 backdrop-blur-xl border-4 border-white/80 rounded-[32px] p-5 md:p-6 flex flex-col items-center justify-center text-center shadow-[0_8px_24px_rgba(0,0,0,0.02)] hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(99,102,241,0.12)] transition-all duration-300 active:scale-95"
         @click="emit('select', 'create')"
       >
         <div
-          class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-indigo-50 to-blue-100 text-indigo-500 flex items-center justify-center flex-shrink-0 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-sm"
+          class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-indigo-50 to-blue-100 text-indigo-500 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-sm"
         >
           <svg
             class="w-7 h-7"
@@ -157,37 +158,20 @@
             />
           </svg>
         </div>
-        <div class="text-left flex-1">
-          <div class="text-lg font-bold text-[#323232] mb-0.5">创作模式</div>
-          <div class="text-[13px] text-[#646464] font-medium leading-snug">
-            录制专属小曲，保存作品
-          </div>
-        </div>
+        <div class="text-lg font-bold text-[#323232] mb-1">自由创作</div>
         <div
-          class="text-indigo-400 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
+          class="text-xs md:text-[13px] text-[#646464] font-medium leading-snug px-2"
         >
-          <svg
-            class="w-6 h-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="3"
-              d="M9 5l7 7-7 7"
-            />
-          </svg>
+          录制专属小曲，落款保存作品
         </div>
       </button>
     </div>
 
     <!-- 底部装饰标语 -->
     <div
-      class="mt-12 text-xs font-bold text-[#C8B090]/50 tracking-widest uppercase relative z-10"
+      class="mt-12 mb-4 text-[11px] font-bold text-[#C8B090]/50 tracking-[0.2em] uppercase relative z-10"
     >
-      KidTour · Interactive
+      KidTour · Interactive Plugin
     </div>
   </div>
 </template>
