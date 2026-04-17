@@ -39,6 +39,7 @@
           v-for="stringIndex in 7"
           :key="stringIndex"
           class="relative flex items-center w-full"
+          :class="`string-row-${stringIndex}`"
         >
           <!-- 弦线 -->
           <div
