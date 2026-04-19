@@ -30,7 +30,7 @@
               />
             </svg>
           </div>
-          退出挑战
+          返回菜单
         </button>
 
         <!-- 标题 -->
@@ -523,7 +523,7 @@ const handleBack = () => {
   transform: scale(0.95) translateY(20px);
 }
 
-/* 🚀 5. 新增：古琴底部的滑动进场动画 */
+/* 古琴底部的滑动进场动画 */
 .slide-up-enter-active,
 .slide-up-leave-active {
   transition:

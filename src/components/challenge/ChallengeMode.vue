@@ -32,15 +32,29 @@
           返回菜单
         </button>
 
-        <div class="text-center flex-1">
+        <div class="text-center flex-1 flex flex-col items-center">
           <div class="text-base font-extrabold text-[#323232] tracking-widest">
             节奏挑战
           </div>
-          <div
-            class="text-[11px] font-bold text-amber-600 bg-amber-50 inline-block px-3 py-0.5 rounded-full mt-0.5 border border-amber-100"
+          <button
+            class="flex items-center gap-1 text-[11px] font-bold text-amber-600 hover:text-amber-700 transition-colors bg-amber-50 px-3 py-0.5 rounded-full mt-0.5 border border-amber-100 hover:bg-amber-100 shadow-sm"
+            @click="showInfoModal = true"
           >
-            眼疾手快，踩准节拍
-          </div>
+            <svg
+              class="w-3 h-3"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            玩法说明
+          </button>
         </div>
 
         <!-- 实时分数 -->
@@ -324,6 +338,63 @@
         </div>
       </div>
     </transition>
+
+    <!-- 玩法说明弹窗 (果冻毛玻璃) -->
+    <transition name="fade">
+      <div
+        v-if="showInfoModal"
+        class="absolute inset-0 bg-[#323232]/40 flex items-center justify-center z-50 backdrop-blur-md"
+        @click="showInfoModal = false"
+      >
+        <div
+          class="bg-white/90 backdrop-blur-xl border-4 border-white rounded-[32px] p-6 max-w-sm w-[90%] mx-auto shadow-[0_20px_50px_rgba(0,0,0,0.15)] flex flex-col gap-4 relative overflow-hidden"
+          @click.stop
+        >
+          <!-- 装饰光晕 -->
+          <div
+            class="absolute -top-10 -right-10 w-32 h-32 bg-amber-300/20 rounded-full blur-2xl pointer-events-none"
+          ></div>
+
+          <div
+            class="text-xl font-extrabold text-[#323232] text-center mb-2 relative z-10"
+          >
+            玩法说明
+          </div>
+
+          <div
+            v-for="rule in rules"
+            :key="rule.text"
+            class="flex items-center gap-3 relative z-10"
+          >
+            <div class="p-2 bg-white rounded-xl shadow-sm" :class="rule.color">
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                  :d="rule.svg"
+                />
+              </svg>
+            </div>
+            <span class="text-sm font-bold text-[#646464]">{{
+              rule.text
+            }}</span>
+          </div>
+
+          <button
+            class="mt-4 w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-[16px] font-bold shadow-md active:scale-95 transition-transform relative z-10"
+            @click="showInfoModal = false"
+          >
+            我知道了
+          </button>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -333,6 +404,31 @@ import RhythmGame from "@/components/challenge/RhythmGame.vue";
 import RhythmBoard from "@/components/challenge/RhythmBoard.vue";
 
 const emit = defineEmits(["back", "complete"]);
+
+// 玩法说明弹窗控制与数据
+const showInfoModal = ref(false);
+const rules = [
+  {
+    color: "text-amber-500",
+    svg: "M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z",
+    text: "观察从左侧飞来的音符光圈",
+  },
+  {
+    color: "text-blue-500",
+    svg: "M15 15l-2 5L9 9l11 4-5 2z",
+    text: "当光圈到达右侧金色判定线时",
+  },
+  {
+    color: "text-purple-500",
+    svg: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+    text: "点击对应琴弦，或按键盘 1~7 键",
+  },
+  {
+    color: "text-emerald-500",
+    svg: "M13 10V3L4 14h7v7l9-11h-7z",
+    text: "连续击中可获得 Combo 连击加分",
+  },
+];
 
 // ── 调整后的布局尺寸（古琴加宽）──
 const gameAreaRef = ref(null);
