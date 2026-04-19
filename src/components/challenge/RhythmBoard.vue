@@ -1,20 +1,35 @@
-<!-- src\components\challenge\RhythmBoard.vue -->
+<!-- src/components/challenge/RhythmBoard.vue -->
 <template>
   <div
-    class="rhythm-board relative flex flex-col justify-around py-3"
+    class="rhythm-board relative flex flex-col justify-around py-4 bg-[#DF9D5B] rounded-l-[40px] overflow-hidden"
     :style="{ width: boardWidth }"
   >
-    <!-- 判定线 -->
+    <!-- 木纹质感与光影 -->
     <div
-      class="absolute top-0 bottom-0 w-[3px] rounded-full z-20 pointer-events-none"
+      class="absolute inset-0 bg-gradient-to-r from-amber-600/40 to-transparent pointer-events-none"
+    ></div>
+    <div
+      class="absolute inset-0 opacity-15 pointer-events-none"
+      style="
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 15px,
+          rgba(255, 255, 255, 0.4) 16px
+        );
+      "
+    ></div>
+
+    <!-- 发光判定线 -->
+    <div
+      class="absolute top-0 bottom-0 w-[4px] rounded-full z-20 pointer-events-none"
       :style="{
         left: judgeLineX + 'px',
         background:
-          'linear-gradient(to bottom, transparent, #FFD700, #FFA500, #FFD700, transparent)',
+          'linear-gradient(to bottom, rgba(255,215,0,0), #FFD700, #FFA500, #FFD700, rgba(255,215,0,0))',
       }"
     >
-      <!-- 判定线发光效果 -->
-      <div class="absolute inset-0 blur-sm bg-yellow-400 opacity-60" />
+      <div class="absolute inset-0 blur-[4px] bg-yellow-400 opacity-80" />
     </div>
 
     <!-- 七根弦轨道 -->
@@ -24,46 +39,55 @@
       class="relative flex items-center"
       :style="{ height: trackHeight + 'px' }"
     >
-      <!-- 轨道背景线 -->
-      <div
-        class="absolute left-0 right-0 rounded-full pointer-events-none"
-        :style="{
-          height: `${stringIndex * 0.35 + 0.8}px`,
-          background: 'rgba(200, 136, 58, 0.15)',
-        }"
-      />
-
       <!-- 判定区点击热区 -->
       <div
-        class="absolute z-10 cursor-pointer rounded-lg transition-all duration-100"
+        class="absolute z-10 cursor-pointer rounded-2xl transition-all duration-100"
         :style="{
-          left: `${judgeLineX - 28}px`,
-          width: '56px',
+          left: `${judgeLineX - 30}px`,
+          width: '60px',
           height: `${trackHeight - 4}px`,
         }"
         :class="
           hitFeedback[stringIndex] === 'perfect'
-            ? 'bg-yellow-300/40'
+            ? 'bg-yellow-300/50'
             : hitFeedback[stringIndex] === 'good'
-              ? 'bg-emerald-300/40'
+              ? 'bg-emerald-300/50'
               : hitFeedback[stringIndex] === 'miss'
-                ? 'bg-red-300/20'
-                : 'bg-white/0 hover:bg-white/10'
+                ? 'bg-red-300/30'
+                : 'bg-white/0 hover:bg-white/20'
         "
         @pointerdown="onHit(stringIndex)"
       />
 
-      <!-- 弦号 + 音名标注（判定线右侧） -->
+      <!-- 弦体 (贯穿木板) -->
+      <div
+        class="absolute left-0 w-full bg-white/90 rounded-full transition-all duration-150 origin-left z-0"
+        :style="{ height: `${stringIndex * 0.4 + 1.2}px` }"
+        :class="{
+          'scale-y-150 bg-white shadow-[0_0_12px_rgba(255,255,255,0.8)]':
+            activeStrings[stringIndex],
+        }"
+      />
+
+      <!-- 弦号 + 音名标注 -->
       <div
         class="absolute z-10 flex flex-col items-center pointer-events-none"
-        :style="{ left: `${judgeLineX + 18}px` }"
+        :style="{ left: `${judgeLineX + 30}px` }"
       >
-        <span class="text-[11px] font-black text-[#C8883A] leading-none">
-          {{ STRING_CONFIG[stringIndex].name }}
-        </span>
-        <span class="text-[9px] text-[#C8B090] font-mono leading-none mt-0.5">
-          {{ stringIndex }}弦
-        </span>
+        <span class="text-xs font-black text-amber-900 leading-none">{{
+          STRING_CONFIG[stringIndex].name
+        }}</span>
+        <span
+          class="text-[10px] text-amber-800 font-bold bg-white/40 px-1.5 rounded-full mt-1"
+          >{{ stringIndex }} 弦</span
+        >
+      </div>
+
+      <!-- 绑弦的结 (岳山细节) -->
+      <div
+        class="absolute right-6 w-5 h-5 rounded-full bg-white/90 shadow-md flex items-center justify-center z-10"
+      >
+        <div class="w-2 h-2 rounded-full bg-amber-700"></div>
       </div>
 
       <!-- 弦被击中时的涟漪动画 -->
@@ -73,120 +97,44 @@
           :key="hitFeedback[stringIndex] + hitTimestamp[stringIndex]"
           class="absolute z-30 rounded-full pointer-events-none"
           :style="{
-            left: `${judgeLineX - 20}px`,
-            width: '40px',
-            height: '40px',
+            left: `${judgeLineX}px`,
+            width: '48px',
+            height: '48px',
             top: '50%',
-            transform: 'translateY(-50%)',
-            border: `3px solid ${hitFeedback[stringIndex] === 'perfect' ? '#FFD700' : hitFeedback[stringIndex] === 'good' ? '#34D399' : '#F87171'}`,
+            transform: 'translate(-50%, -50%)',
+            border: `4px solid ${hitFeedback[stringIndex] === 'perfect' ? '#FFD700' : hitFeedback[stringIndex] === 'good' ? '#34D399' : '#F87171'}`,
           }"
         />
       </transition>
-    </div>
-
-    <!-- 右侧古琴琴体装饰 -->
-    <div
-      class="absolute top-0 bottom-0 right-0 rounded-tl-[40px] rounded-bl-[40px] overflow-hidden pointer-events-none"
-      :style="{ width: `${guqinBodyWidth}px` }"
-    >
-      <!-- 木色渐变琴体 -->
-      <div
-        class="absolute inset-0 bg-gradient-to-l from-[#8B5E2A] via-[#C8883A] to-[#F5D79B] opacity-90"
-      />
-      <!-- 木纹 -->
-      <div
-        class="absolute inset-0 opacity-10"
-        style="
-          background: repeating-linear-gradient(
-            0deg,
-            transparent,
-            transparent 12px,
-            rgba(255, 255, 255, 0.4) 13px
-          );
-        "
-      />
-      <!-- 七根弦延伸到琴体上 -->
-      <div class="absolute inset-0 flex flex-col justify-around py-3">
-        <div
-          v-for="stringIndex in 7"
-          :key="stringIndex"
-          class="relative flex items-center"
-          :style="{ height: trackHeight + 'px' }"
-        >
-          <div
-            class="w-full rounded-r-full"
-            :style="{
-              height: `${stringIndex * 0.35 + 0.8}px`,
-              background: activeStrings[stringIndex]
-                ? 'rgba(255, 248, 200, 1)'
-                : 'rgba(255, 255, 255, 0.6)',
-              boxShadow: activeStrings[stringIndex]
-                ? '0 0 8px 2px rgba(255, 230, 100, 0.8)'
-                : 'none',
-            }"
-            :class="{ 'string-vibrate': activeStrings[stringIndex] }"
-          />
-        </div>
-      </div>
-      <!-- 十三徽 -->
-      <div
-        class="absolute right-3 top-0 bottom-0 flex flex-col justify-around py-6 opacity-50"
-      >
-        <div
-          v-for="i in 7"
-          :key="i"
-          class="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.8)]"
-        />
-      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref, computed } from "vue";
+import { reactive } from "vue";
 import { useAudio } from "@/composables/useAudio.js";
 
 const { playString } = useAudio();
 
-// ── Props ──
 const props = defineProps({
-  // 整个 RhythmBoard 的宽度
-  boardWidth: {
-    type: String,
-    default: "220px",
-  },
-  // 判定线距左侧的距离
-  judgeLineX: {
-    type: Number,
-    default: 40,
-  },
-  // 每条轨道高度
-  trackHeight: {
-    type: Number,
-    default: 48,
-  },
-  // 右侧琴体宽度
-  guqinBodyWidth: {
-    type: Number,
-    default: 140,
-  },
+  boardWidth: { type: String, default: "280px" },
+  judgeLineX: { type: Number, default: 60 },
+  trackHeight: { type: Number, default: 48 },
+  guqinBodyWidth: { type: Number, default: 180 }, // 这个属性在这个新布局里不再需要控制div，仅作保留
 });
 
-// ── Emits ──
 const emit = defineEmits(["hit"]);
 
-// ── 弦配置 ──
 const STRING_CONFIG = {
-  1: { name: "宫", note: "C3", freq: 130.8 },
-  2: { name: "商", note: "D3", freq: 146.8 },
-  3: { name: "角", note: "E3", freq: 164.8 },
-  4: { name: "徵", note: "G3", freq: 196.0 },
-  5: { name: "羽", note: "A3", freq: 220.0 },
-  6: { name: "宫", note: "C4", freq: 261.6 },
-  7: { name: "商", note: "D4", freq: 293.7 },
+  1: { name: "宫" },
+  2: { name: "商" },
+  3: { name: "角" },
+  4: { name: "徵" },
+  5: { name: "羽" },
+  6: { name: "宫" },
+  7: { name: "商" },
 };
 
-// ── 状态 ──
 const activeStrings = reactive({
   1: false,
   2: false,
@@ -207,79 +155,42 @@ const hitFeedback = reactive({
 });
 const hitTimestamp = reactive({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 });
 
-// ── 玩家点击判定区 ──
 const onHit = (stringIndex) => {
-  // 播放音效
   playString(stringIndex, 1.5);
-
-  // 弦振动动画
-  activeStrings[stringIndex] = true;
-  setTimeout(() => {
-    activeStrings[stringIndex] = false;
-  }, 400);
-
-  // 向父组件上报击打事件（父组件判断 Perfect/Good/Miss）
+  triggerVibration(stringIndex);
   emit("hit", { stringIndex, time: performance.now() });
 };
 
-// ── 由父组件调用：展示判定结果反馈 ──
 const showFeedback = (stringIndex, type) => {
+  if (type === "miss") return;
   hitFeedback[stringIndex] = type;
   hitTimestamp[stringIndex] = Date.now();
   setTimeout(() => {
     hitFeedback[stringIndex] = null;
-  }, 400);
+  }, 300);
 };
 
 const triggerVibration = (stringIndex) => {
-  // 播放音效
-  playString(stringIndex, 1.5);
-  // 弦振动动画
   activeStrings[stringIndex] = true;
   setTimeout(() => {
     activeStrings[stringIndex] = false;
-  }, 400);
+  }, 150); // 缩短动画，更干脆
 };
 
-// 暴露给父组件调用
 defineExpose({ showFeedback, triggerVibration });
 </script>
 
 <style scoped>
-.string-vibrate {
-  animation: string-vibrate 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-}
-@keyframes string-vibrate {
-  0% {
-    transform: translateY(0);
-  }
-  15% {
-    transform: translateY(-3px);
-  }
-  30% {
-    transform: translateY(3px);
-  }
-  45% {
-    transform: translateY(-1.5px);
-  }
-  60% {
-    transform: translateY(1.5px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
 .ripple-enter-active {
-  animation: ripple-out 0.4s ease-out forwards;
+  animation: ripple-out 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 @keyframes ripple-out {
   0% {
-    transform: translateY(-50%) scale(0.5);
+    transform: translate(-50%, -50%) scale(0.3);
     opacity: 1;
   }
   100% {
-    transform: translateY(-50%) scale(2);
+    transform: translate(-50%, -50%) scale(1.8);
     opacity: 0;
   }
 }
