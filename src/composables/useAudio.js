@@ -20,10 +20,13 @@ const STRING_CONFIG = {
 
 // 单例 AudioContext，避免重复创建
 let audioCtx = null;
+let recordingDestination = null; // 新增：专门用于录音的节点
 
 const getAudioContext = () => {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    // 创建录音目标节点
+    recordingDestination = audioCtx.createMediaStreamDestination();
   }
   // 某些浏览器需要用户交互后才能启动
   if (audioCtx.state === "suspended") {
@@ -84,7 +87,8 @@ const synthesizeGuqin = (ctx, frequency, duration = 2.5) => {
   gain1.connect(masterGain);
   gain2.connect(masterGain);
   gain3.connect(masterGain);
-  masterGain.connect(ctx.destination);
+  masterGain.connect(ctx.destination); // 连接到扬声器输出
+  masterGain.connect(recordingDestination); //连接到录音节点
 
   // 启动和停止
   osc1.start(now);
@@ -93,6 +97,12 @@ const synthesizeGuqin = (ctx, frequency, duration = 2.5) => {
   osc1.stop(now + duration);
   osc2.stop(now + duration);
   osc3.stop(now + duration);
+};
+
+// 新增导出：获取录音用的 MediaStream
+export const getRecordingStream = () => {
+  getAudioContext(); // 确保已初始化
+  return recordingDestination?.stream ?? null;
 };
 
 export const useAudio = () => {
