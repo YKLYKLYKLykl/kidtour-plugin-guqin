@@ -12,7 +12,12 @@
         <!-- 返回按钮 -->
         <button
           class="flex items-center gap-1.5 text-[#646464] hover:text-primary transition-colors text-sm font-bold group"
-          @click="emit('back')"
+          @click="
+            () => {
+              console.log('back clicked');
+              emit('back');
+            }
+          "
         >
           <div
             class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform"

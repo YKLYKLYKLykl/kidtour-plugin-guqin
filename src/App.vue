@@ -12,7 +12,7 @@
     ></div>
 
     <div class="w-full h-full relative z-10 flex flex-col">
-      <transition name="mode-switch" mode="out-in">
+      <transition name="mode-switch">
         <!-- 模式选择 -->
         <ModeSelector
           v-if="currentMode === 'select'"
@@ -24,7 +24,12 @@
         <PracticeMode
           v-else-if="currentMode === 'practice'"
           key="practice"
-          @back="currentMode = 'select'"
+          @back="
+            () => {
+              console.log('back received', currentMode);
+              currentMode = 'select';
+            }
+          "
         />
 
         <!-- 挑战模式 -->
