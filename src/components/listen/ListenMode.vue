@@ -34,15 +34,29 @@
         </button>
 
         <!-- 标题 -->
-        <div class="text-center flex-1">
+        <div class="text-center flex-1 flex flex-col items-center">
           <div class="text-base font-extrabold text-[#323232] tracking-widest">
             听音寻弦
           </div>
-          <div
-            class="text-[11px] font-medium text-rose-500 bg-rose-50 inline-block px-3 py-0.5 rounded-full mt-0.5 border border-rose-100"
+          <button
+            class="flex items-center gap-1 text-[11px] font-bold text-rose-500 hover:text-rose-600 transition-colors bg-rose-50 px-3 py-0.5 rounded-full mt-0.5 border border-rose-100 hover:bg-rose-100 shadow-sm"
+            @click="showInfoModal = true"
           >
-            考验你的耳朵与记忆力
-          </div>
+            <svg
+              class="w-3 h-3"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            玩法说明
+          </button>
         </div>
 
         <!-- 当前轮次信息 -->
@@ -79,18 +93,23 @@
     />
 
     <!-- 古琴面板区域 -->
-    <div class="flex-shrink-0 w-full relative z-20">
+    <transition name="slide-up">
       <div
-        class="absolute top-0 left-0 w-full h-8 bg-gradient-to-b from-transparent to-[#F5D79B]/20 pointer-events-none"
-      ></div>
-      <GuqinBoard
-        board-height="180px"
-        :show-labels="true"
-        :highlighted-string="highlightedString"
-        :disabled="gamePhase !== 'player'"
-        @string-played="onStringPlayed"
-      />
-    </div>
+        v-show="gamePhase !== 'idle'"
+        class="flex-shrink-0 w-full relative z-20"
+      >
+        <div
+          class="absolute top-0 left-0 w-full h-8 bg-gradient-to-b from-transparent to-[#F5D79B]/20 pointer-events-none"
+        ></div>
+        <GuqinBoard
+          board-height="180px"
+          :show-labels="true"
+          :highlighted-string="highlightedString"
+          :disabled="gamePhase !== 'player'"
+          @string-played="onStringPlayed"
+        />
+      </div>
+    </transition>
 
     <!-- 结算弹窗 (果冻感毛玻璃) -->
     <transition name="overlay-pop">
@@ -228,6 +247,63 @@
         </div>
       </div>
     </transition>
+
+    <!-- 玩法说明弹窗 (果冻毛玻璃) -->
+    <transition name="fade">
+      <div
+        v-if="showInfoModal"
+        class="absolute inset-0 bg-[#323232]/40 flex items-center justify-center z-50 backdrop-blur-md"
+        @click="showInfoModal = false"
+      >
+        <div
+          class="bg-white/90 backdrop-blur-xl border-4 border-white rounded-[32px] p-6 max-w-sm w-[90%] mx-auto shadow-[0_20px_50px_rgba(0,0,0,0.15)] flex flex-col gap-4 relative overflow-hidden"
+          @click.stop
+        >
+          <!-- 装饰光晕 -->
+          <div
+            class="absolute -top-10 -right-10 w-32 h-32 bg-rose-300/20 rounded-full blur-2xl pointer-events-none"
+          ></div>
+
+          <div
+            class="text-xl font-extrabold text-[#323232] text-center mb-2 relative z-10"
+          >
+            玩法说明
+          </div>
+
+          <div
+            v-for="rule in rules"
+            :key="rule.text"
+            class="flex items-center gap-3 relative z-10"
+          >
+            <div class="p-2 bg-white rounded-xl shadow-sm" :class="rule.color">
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                  :d="rule.svg"
+                />
+              </svg>
+            </div>
+            <span class="text-sm font-bold text-[#646464]">{{
+              rule.text
+            }}</span>
+          </div>
+
+          <button
+            class="mt-4 w-full py-3 bg-gradient-to-r from-rose-400 to-rose-500 text-white rounded-[16px] font-bold shadow-md active:scale-95 transition-transform relative z-10"
+            @click="showInfoModal = false"
+          >
+            我知道了
+          </button>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -251,6 +327,31 @@ const lastFeedback = ref(null);
 const finalScore = ref(0);
 const isReplaying = ref(false);
 const MAX_ROUNDS = 8;
+
+// 控制弹窗显示，以及说明文本的数据
+const showInfoModal = ref(false);
+const rules = [
+  {
+    color: "text-blue-500",
+    svg: "M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3",
+    text: "仔细聆听系统演奏的音序",
+  },
+  {
+    color: "text-orange-500",
+    svg: "M15 15l-2 5L9 9l11 4-5 2z",
+    text: "按相同顺序点击琴弦复现",
+  },
+  {
+    color: "text-purple-500",
+    svg: "M13 7h8m0 0v8m0-8l-8 8-4-4-6 6",
+    text: "每轮音符数 +1，逐渐变难",
+  },
+  {
+    color: "text-emerald-500",
+    svg: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+    text: "正确率 ≥ 60% 即为挑战成功",
+  },
+];
 
 // ── 结算配置 (全面替代 Emoji) ──
 const resultConfig = computed(() => {
@@ -420,5 +521,18 @@ const handleBack = () => {
 .overlay-pop-leave-to {
   opacity: 0;
   transform: scale(0.95) translateY(20px);
+}
+
+/* 🚀 5. 新增：古琴底部的滑动进场动画 */
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease;
+}
+.slide-up-enter-from,
+.slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(100%);
 }
 </style>
