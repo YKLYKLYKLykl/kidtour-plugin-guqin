@@ -3,35 +3,72 @@
   <Teleport to="body">
     <div class="fixed inset-0 z-50 pointer-events-none">
       <!-- 遮罩层：高亮目标区域外的部分变暗 -->
+      <!-- 1. 视觉变暗层：用巨型阴影画洞，实现 100% 真物理穿透 -->
       <div
-        class="absolute inset-0 pointer-events-auto transition-opacity duration-500"
-        @click.stop
+        class="absolute inset-0 pointer-events-none overflow-hidden transition-opacity duration-500"
       >
-        <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <mask id="spotlight-mask">
-              <!-- 白色 = 显示，黑色 = 遮罩 -->
-              <rect width="100%" height="100%" fill="white" />
-              <rect
-                v-if="spotlightRect"
-                :x="spotlightRect.x - 12"
-                :y="spotlightRect.y - 12"
-                :width="spotlightRect.width + 24"
-                :height="spotlightRect.height + 24"
-                rx="20"
-                fill="black"
-                class="transition-all duration-500 ease-out"
-              />
-            </mask>
-          </defs>
-          <rect
-            width="100%"
-            height="100%"
-            fill="rgba(0,0,0,0.55)"
-            mask="url(#spotlight-mask)"
-          />
-        </svg>
+        <!-- 无高亮时全黑拦截 -->
+        <div
+          v-if="!spotlightRect"
+          class="absolute inset-0 bg-[#323232]/60 pointer-events-auto"
+          @pointerdown.stop
+        ></div>
+
+        <!-- 有高亮时，用 box-shadow 向外发散阴影铺满全屏，中间是真·空洞 -->
+        <div
+          v-else
+          class="absolute rounded-[24px] pointer-events-none transition-all duration-500 ease-out"
+          :style="{
+            top: spotlightRect.y - 12 + 'px',
+            left: spotlightRect.x - 12 + 'px',
+            width: spotlightRect.width + 24 + 'px',
+            height: spotlightRect.height + 24 + 'px',
+            boxShadow: '0 0 0 9999px rgba(50,50,50,0.6)',
+          }"
+        ></div>
       </div>
+
+      <!-- 2. 物理拦截层：4 块透明玻璃包围在洞的四周，挡住洞外的误触 -->
+      <template v-if="spotlightRect">
+        <!-- 顶部拦截 -->
+        <div
+          class="absolute top-0 left-0 right-0 pointer-events-auto"
+          :style="{ height: spotlightRect.y - 12 + 'px' }"
+          @pointerdown.stop
+          @touchstart.stop
+        ></div>
+        <!-- 底部拦截 -->
+        <div
+          class="absolute bottom-0 left-0 right-0 pointer-events-auto"
+          :style="{ top: spotlightRect.y + spotlightRect.height + 12 + 'px' }"
+          @pointerdown.stop
+          @touchstart.stop
+        ></div>
+        <!-- 左侧拦截 -->
+        <div
+          class="absolute pointer-events-auto"
+          :style="{
+            top: spotlightRect.y - 12 + 'px',
+            left: 0,
+            width: spotlightRect.x - 12 + 'px',
+            height: spotlightRect.height + 24 + 'px',
+          }"
+          @pointerdown.stop
+          @touchstart.stop
+        ></div>
+        <!-- 右侧拦截 -->
+        <div
+          class="absolute pointer-events-auto"
+          :style="{
+            top: spotlightRect.y - 12 + 'px',
+            left: spotlightRect.x + spotlightRect.width + 12 + 'px',
+            right: 0,
+            height: spotlightRect.height + 24 + 'px',
+          }"
+          @pointerdown.stop
+          @touchstart.stop
+        ></div>
+      </template>
 
       <!-- 提示气泡 -->
       <transition name="bubble-pop" mode="out-in">
@@ -114,11 +151,7 @@
               </button>
               <button
                 class="flex-1 py-2.5 rounded-2xl text-white text-sm font-bold transition-all active:scale-95 shadow-md"
-                :class="
-                  currentStep === steps.length - 1
-                    ? 'bg-gradient-to-br from-emerald-400 to-teal-500 shadow-teal-500/30'
-                    : 'bg-gradient-to-br from-[#FFD55A] to-[#FFC03A] shadow-orange-400/30'
-                "
+                :class="'bg-gradient-to-br from-emerald-400 to-teal-500 shadow-teal-500/30'"
                 @click="nextStep"
               >
                 {{ currentStep === steps.length - 1 ? "完成！" : "下一步" }}
@@ -186,7 +219,7 @@ const steps = [
     iconColor: "text-purple-500",
     title: "按住并滑动，连续拨弦！",
     desc: "按住鼠标不放，自上而下划过多根弦，感受行云流水的弹奏感～",
-    targetSelector: ".guqin-body", // 确保琴身有这个 class
+    targetSelector: ".guqin-board", // 确保琴身有这个 class
     showArrow: false,
     bubblePos: "above",
   },
