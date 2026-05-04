@@ -536,7 +536,6 @@
 import { ref, onUnmounted } from "vue";
 import GuqinBoard from "@/components/GuqinBoard.vue";
 import { useRecorder } from "@/composables/useRecorder.js";
-import { sendComplete } from "@/useKidtourPlugin.js";
 import { getRecordingStream } from "@/composables/useAudio.js";
 
 const emit = defineEmits(["back", "complete"]);
@@ -551,7 +550,6 @@ const {
   startRecording,
   stopRecording,
   resetRecording,
-  blobToBase64,
   formatDuration,
 } = useRecorder();
 
@@ -676,23 +674,14 @@ const seekAudio = (e) => {
 const saveWork = async () => {
   if (isSaved.value || isSaving.value) return;
   isSaving.value = true;
-
   try {
-    let workUrl = null;
-
-    if (audioBlob.value) {
-      // 转 base64 作为 workUrl 上报
-      // 实际项目中这里应该上传到云端，返回真实 URL
-      workUrl = await blobToBase64(audioBlob.value);
-    }
-
-    // 上报给平台
     emit("complete", {
       passed: true,
-      score: null,
-      workUrl,
+      workFile: audioBlob.value ?? null,
+      workFileType: audioBlob.value
+        ? audioBlob.value.type || "audio/webm"
+        : null,
     });
-
     isSaved.value = true;
   } catch (e) {
     console.error("保存失败", e);

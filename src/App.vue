@@ -75,9 +75,9 @@ const switchMode = (mode) => {
   currentMode.value = mode;
 };
 
-// 挑战/创作模式完成时统一处理上报
-const handleComplete = ({ passed, score = null, workUrl = null }) => {
-  sendComplete({ passed, score, workUrl });
+// 上报消息
+const handleComplete = ({ passed, workFile = null, workFileType = null }) => {
+  sendComplete({ passed, workFile, workFileType });
 };
 </script>
 

@@ -487,7 +487,7 @@ const endGame = () => {
       : Math.round((correctCount.value / totalPlayed.value) * 100);
   finalScore.value = score;
   gamePhase.value = "result";
-  emit("complete", { passed: score >= 60, score, workUrl: null });
+  emit("complete", { passed: score >= 60 });
 };
 
 const restartGame = () => {
@@ -504,7 +504,7 @@ const restartGame = () => {
 const handleBack = () => {
   if (totalPlayed.value > 0 && gamePhase.value !== "result") {
     const score = Math.round((correctCount.value / totalPlayed.value) * 100);
-    emit("complete", { passed: score >= 60, score, workUrl: null });
+    emit("complete", { passed: score >= 60 });
   }
   emit("back");
 };

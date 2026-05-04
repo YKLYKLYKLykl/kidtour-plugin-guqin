@@ -163,7 +163,7 @@
 
       <!-- ── playing 游戏进行界面 (全屏无限制) ── -->
       <div
-        v-else-if="gamePhase === 'playing'"
+        v-else-if="gamePhase === 'playing' || gamePhase === 'result'"
         key="playing"
         class="flex-1 flex flex-row min-h-0 w-full"
       >
@@ -489,6 +489,8 @@ const currentChart = [
   { time: 18700, stringIndex: 3 },
 ];
 
+let gameEndTimer = null; // 🚀 新增：游戏全局结束定时器
+
 watch(rhythmGameRef, (val) => {
   if (val && gamePhase.value === "playing") {
     if (gameAreaRef.value) gameAreaWidth.value = gameAreaRef.value.clientWidth;
@@ -502,6 +504,21 @@ const startGame = () => {
   maxCombo.value = 0;
   judgeCount.value = { perfect: 0, good: 0, miss: 0 };
   gamePhase.value = "playing";
+
+  // 🚀 核心逻辑：基于时间轴强行结算
+  // 获取谱面最后一个音符的到达时间
+  const lastNoteTime = currentChart[currentChart.length - 1].time;
+
+  // 留出 2000ms(2秒) 的缓冲时间，让最后一个音符飞过判定线并显示文字
+  const endTime = lastNoteTime + 2000;
+
+  if (gameEndTimer) clearTimeout(gameEndTimer);
+  gameEndTimer = setTimeout(() => {
+    // 只要时间一到，且还在游戏中，无视任何视觉 Bug 强行结算！
+    if (gamePhase.value === "playing") {
+      onChartEnd();
+    }
+  }, endTime);
 };
 
 const onBoardHit = ({ stringIndex, time }) => {
@@ -525,6 +542,9 @@ const onNoteJudge = ({ type }) => {
 };
 
 const onChartEnd = () => {
+  // 🚀 防抖：防止子组件抛出和定时器重复执行
+  if (gamePhase.value !== "playing") return;
+
   gamePhase.value = "result";
   const total =
     judgeCount.value.perfect + judgeCount.value.good + judgeCount.value.miss;
@@ -574,11 +594,13 @@ const resultConfig = computed(() => {
 });
 
 const restartGame = () => {
+  if (gameEndTimer) clearTimeout(gameEndTimer); // 清理定时器
   rhythmGameRef.value?.stopGame();
   gamePhase.value = "idle";
 };
 
 const handleBack = () => {
+  if (gameEndTimer) clearTimeout(gameEndTimer); // 清理定时器
   rhythmGameRef.value?.stopGame();
   emit("back");
 };
@@ -596,6 +618,7 @@ const handleKeyDown = (e) => {
 };
 
 onUnmounted(() => {
+  if (gameEndTimer) clearTimeout(gameEndTimer); // 清理定时器
   rhythmGameRef.value?.stopGame();
   window.removeEventListener("keydown", handleKeyDown);
   window.removeEventListener("resize", handleResize);
