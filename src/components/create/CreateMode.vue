@@ -529,6 +529,84 @@
         </div>
       </div>
     </transition>
+
+    <!-- 命名弹窗 -->
+    <transition name="fade">
+      <div
+        v-if="showNamingModal"
+        class="absolute inset-0 bg-[#323232]/40 flex items-center justify-center z-50 backdrop-blur-md"
+        @click="cancelSave"
+      >
+        <div
+          class="bg-white/90 backdrop-blur-xl border-4 border-white rounded-[32px] p-6 max-w-sm w-[90%] mx-auto shadow-[0_20px_50px_rgba(0,0,0,0.15)] flex flex-col gap-4 relative overflow-hidden"
+          @click.stop
+        >
+          <!-- 装饰光晕 -->
+          <div
+            class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-300/20 rounded-full blur-2xl pointer-events-none"
+          ></div>
+
+          <!-- 图标 -->
+          <div
+            class="w-14 h-14 rounded-[20px] bg-gradient-to-br from-indigo-100 to-violet-100 flex items-center justify-center mx-auto relative z-10"
+          >
+            <svg
+              class="w-7 h-7 text-indigo-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
+              />
+            </svg>
+          </div>
+
+          <div class="text-center relative z-10">
+            <div class="text-xl font-extrabold text-[#323232] mb-1">
+              给作品起个名字
+            </div>
+            <div class="text-xs font-bold text-[#646464]">
+              保存后可在个人中心查看
+            </div>
+          </div>
+
+          <!-- 输入框 -->
+          <input
+            v-model="workFileName"
+            type="text"
+            maxlength="20"
+            placeholder="请输入作品名称"
+            class="relative z-10 w-full px-4 py-3 rounded-2xl border-2 border-indigo-100 bg-white/80 text-sm font-bold text-[#323232] outline-none focus:border-indigo-400 transition-colors"
+            @keydown.enter="confirmSave"
+          />
+
+          <!-- 字数提示 -->
+          <div class="text-right text-xs text-gray-400 -mt-2 relative z-10">
+            {{ workFileName.length }}/20
+          </div>
+
+          <!-- 按钮 -->
+          <div class="flex gap-3 relative z-10">
+            <button
+              class="flex-1 py-3 rounded-[16px] bg-white border-2 border-indigo-100 text-indigo-500 font-bold text-sm hover:bg-indigo-50 transition-colors active:scale-95"
+              @click="cancelSave"
+            >
+              取消
+            </button>
+            <button
+              class="flex-1 py-3 rounded-[16px] bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-bold text-sm shadow-md active:scale-95 transition-transform"
+              @click="confirmSave"
+            >
+              确认保存
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -567,6 +645,10 @@ const audioRef = ref(null);
 const isPlaying = ref(false);
 const currentTime = ref(0);
 const playProgress = ref(0);
+
+// ── 命名弹窗 ──
+const showNamingModal = ref(false);
+const workFileName = ref("");
 
 // ── 波形可视化（随机生成静态波形，录音中动态变化） ──
 const waveHeights = ref(
@@ -670,10 +752,21 @@ const seekAudio = (e) => {
   audioRef.value.currentTime = ratio * audioRef.value.duration;
 };
 
-// ── 保存作品 ──
-const saveWork = async () => {
+// ── 保存作品：点击后弹出命名框 ──
+const saveWork = () => {
   if (isSaved.value || isSaving.value) return;
+  workFileName.value = "我的古琴小曲"; // 默认名
+  showNamingModal.value = true;
+};
+
+// ── 确认命名，真正执行 emit ──
+const confirmSave = () => {
+  if (!workFileName.value.trim()) {
+    workFileName.value = "我的古琴小曲";
+  }
+  showNamingModal.value = false;
   isSaving.value = true;
+
   try {
     emit("complete", {
       passed: true,
@@ -681,6 +774,7 @@ const saveWork = async () => {
       workFileType: audioBlob.value
         ? audioBlob.value.type || "audio/webm"
         : null,
+      workFileName: workFileName.value.trim(),
     });
     isSaved.value = true;
   } catch (e) {
@@ -688,6 +782,12 @@ const saveWork = async () => {
   } finally {
     isSaving.value = false;
   }
+};
+
+// ── 取消命名 ──
+const cancelSave = () => {
+  showNamingModal.value = false;
+  workFileName.value = "";
 };
 
 // ── 重新录制 ──

@@ -1,32 +1,35 @@
 /**
  * kidtour 插件通信工具
- * 插件协议 v1.1
+ * 插件协议 v1.2
  *
  * 使用方式（示例）：
  *   import { sendComplete } from './useKidtourPlugin.js'
  *
+ *   // 训练型（只上报是否通关）
+ *   sendComplete({ passed: true })
+ *
  *   // 创作型（音频作品）
- *   sendComplete({ passed: true, workFile: audioBlob, workFileType: 'audio/webm' })
+ *   sendComplete({ passed: true, workFile: audioBlob, workFileType: 'audio/webm', workFileName: '我的古琴小曲' })
  *
  *   // 创作型（图片作品）
- *   sendComplete({ passed: true, workFile: imageBlob, workFileType: 'image/png' })
- *
- *   // 最简调用（只上报是否通关）
- *   sendComplete({ passed: true })
+ *   sendComplete({ passed: true, workFile: imageBlob, workFileType: 'image/png', workFileName: '我的篆刻作品' })
  */
 
 /**
  * 向平台宿主上报游戏完成结果
  * @param {object}           options
  * @param {boolean}          options.passed        - 必填：是否通关/完成
- * @param {Blob|ArrayBuffer} options.workFile      - 可选：作品文件（图片/音频），非创作类传 null
+ * @param {Blob|ArrayBuffer} options.workFile      - 可选：作品文件（图片/音频），非创作类不传
  * @param {string}           options.workFileType  - workFile 存在时必填：文件 MIME 类型
  *                                                   如 'audio/webm'、'audio/wav'、'image/png'
+ * @param {string}           options.workFileName  - 可选：作品名称，不填则宿主使用默认名"{非遗名}作品"
  */
+
 export const sendComplete = async ({
   passed,
   workFile = null,
   workFileType = null,
+  workFileName = null,
 }) => {
   // passed 校验
   if (typeof passed !== "boolean") {
@@ -78,6 +81,7 @@ export const sendComplete = async ({
       passed,
       workFile: arrayBuffer,
       workFileType,
+      workFileName,
     },
   };
 
@@ -94,5 +98,6 @@ export const sendComplete = async ({
     workFile: arrayBuffer
       ? `[ArrayBuffer ${arrayBuffer.byteLength} bytes]`
       : null,
+    workFileName,
   });
 };
