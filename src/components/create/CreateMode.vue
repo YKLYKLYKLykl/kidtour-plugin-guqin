@@ -210,15 +210,24 @@
               :class="
                 isSaved
                   ? 'bg-emerald-50 text-emerald-500 border-2 border-emerald-200'
-                  : 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-[0_12px_24px_rgba(99,102,241,0.3)] hover:shadow-[0_16px_32px_rgba(99,102,241,0.4)]'
+                  : isConverting
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-[0_12px_24px_rgba(99,102,241,0.3)] hover:shadow-[0_16px_32px_rgba(99,102,241,0.4)]'
               "
-              :disabled="isSaving"
+              :disabled="isSaving || isConverting || isSaved"
               @click="saveWork"
             >
+              <!-- 转码中转圈 -->
               <span
-                v-if="isSaving"
+                v-if="isConverting"
+                class="w-5 h-5 border-2 border-gray-300 border-t-gray-500 rounded-full animate-spin"
+              />
+              <!-- 保存中转圈 -->
+              <span
+                v-else-if="isSaving"
                 class="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin"
               />
+              <!-- 已保存勾 -->
               <svg
                 v-else-if="isSaved"
                 class="w-5 h-5"
@@ -233,6 +242,7 @@
                   d="M5 13l4 4L19 7"
                 />
               </svg>
+              <!-- 默认保存图标 -->
               <svg
                 v-else
                 class="w-5 h-5"
@@ -247,12 +257,26 @@
                   d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
                 />
               </svg>
-              {{ isSaving ? "保存中…" : isSaved ? "作品已保存！" : "保存作品" }}
+              {{
+                isConverting
+                  ? "处理中…"
+                  : isSaving
+                    ? "保存中…"
+                    : isSaved
+                      ? "作品已保存！"
+                      : "保存作品"
+              }}
             </button>
 
-            <!-- 重新录制 -->
+            <!-- 重新录制（转码或保存中禁用） -->
             <button
-              class="w-full py-3.5 rounded-[20px] bg-white/60 backdrop-blur-sm border-2 border-indigo-100 text-indigo-500 font-bold text-sm hover:bg-white transition-colors active:scale-95 flex items-center justify-center gap-2"
+              class="w-full py-3.5 rounded-[20px] border-2 font-bold text-sm transition-colors active:scale-95 flex items-center justify-center gap-2"
+              :class="
+                isConverting || isSaving
+                  ? 'bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed'
+                  : 'bg-white/60 backdrop-blur-sm border-indigo-100 text-indigo-500 hover:bg-white'
+              "
+              :disabled="isConverting || isSaving"
               @click="reRecord"
             >
               <svg
@@ -625,6 +649,7 @@ const {
   audioBlob,
   errorMsg,
   duration,
+  isConverting,
   startRecording,
   stopRecording,
   resetRecording,
